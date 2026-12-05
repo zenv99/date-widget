@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ios_red">#FF3B30</color>
+    <color name="ios_red_dark">#FF453A</color>
+    <color name="tile_light">#FFFFFFFF</color>
+    <color name="tile_dark">#FF1C1C1E</color>
+    <color name="numeral_light">#FF000000</color>
+    <color name="numeral_dark">#FFFFFFFF</color>
+    <color name="icon_bg">#FFFFFFFF</color>
+</resources>

@@ -1,0 +1,16 @@
+Date Widget
+Copyright 2026 Archon Aerospace
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file.
+
+This product includes Inter, by the Inter Project Authors
+(https://github.com/rsms/inter), licensed under the SIL Open Font
+License, Version 1.1. The full OFL text is in fonts/OFL.txt.
+
+Bundled font files:
+  app/src/main/res/font/inter_semibold.ttf        (Inter SemiBold)
+  app/src/main/res/font/inter_display_light.ttf   (Inter Display Light)
+
+The official release APK also contains the Kotlin standard library
+(org.jetbrains.kotlin:kotlin-stdlib), licensed under Apache-2.0.

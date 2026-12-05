@@ -1,0 +1,30 @@
+# Build
+.gradle/
+**/build/
+captures/
+*.apk
+*.ap_
+*.dex
+*.class
+*.iml
+.idea/
+*.log
+.DS_Store
+
+# SDK / local machine
+local.properties
+
+# Signing material — never commit
+keys/
+*.jks
+*.keystore
+*.key
+keystore.properties
+*password*
+*passwd*
+
+# Optional local output
+/DateWidget-*.apk
+
+# apksigner leftovers
+*.idsig
