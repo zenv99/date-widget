@@ -117,3 +117,10 @@ apksigner verify --verbose DateWidget-1.2.apk
 ## License
 
 [Apache License 2.0](LICENSE). Inter is under the [SIL Open Font License 1.1](fonts/OFL.txt).
+
+## Virus scan (v1.2)
+
+VirusTotal: **0/66** security vendors flagged `DateWidget-1.2.apk` (SHA-256 `baafbdfa510ea814b52ae45ae60f58fc22841c537711493a1cfec662332b5a85`).
+[Full VirusTotal report](https://www.virustotal.com/gui/file/baafbdfa510ea814b52ae45ae60f58fc22841c537711493a1cfec662332b5a85)
+
+![VirusTotal 0/66](docs/virustotal-1.2.png)
