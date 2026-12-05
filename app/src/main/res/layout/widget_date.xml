@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@android:color/transparent">
 
-    <!-- Rounded tile; replaced at bind time so the corner radius stays ~22% of the short side. -->
+    <!-- Rounded tile; corner radius is ~22% of the short side, set at bind time. -->
     <ImageView
         android:id="@+id/tile_background"
         android:layout_width="match_parent"
@@ -15,52 +15,39 @@
         android:contentDescription="@null"
         android:importantForAccessibility="no" />
 
-    <!-- SAT and the day number are a tight centered pair. Heights wrap the text;
-         a negative top margin on the day (set at bind time) pulls them together. -->
-    <LinearLayout
-        android:id="@+id/text_stack"
+    <!-- Both clocks fill the tile; paddingTop (set in dp-equivalent px at bind)
+         places the typographic top so caps / glyphs land on the iOS-style layout. -->
+    <TextClock
+        android:id="@+id/weekday"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:paddingLeft="4dp"
-        android:paddingRight="4dp"
-        android:paddingTop="2dp"
-        android:paddingBottom="2dp">
+        android:format12Hour="EEE"
+        android:format24Hour="EEE"
+        android:textAllCaps="true"
+        android:textColor="#FF3B30"
+        android:textSize="16sp"
+        android:letterSpacing="0.04"
+        android:gravity="top|center_horizontal"
+        android:fontFamily="@font/inter_semibold"
+        android:includeFontPadding="false"
+        android:lineSpacingExtra="0dp"
+        android:lineSpacingMultiplier="1"
+        android:maxLines="1"
+        android:ellipsize="none" />
 
-        <TextClock
-            android:id="@+id/weekday"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:format12Hour="EEE"
-            android:format24Hour="EEE"
-            android:textAllCaps="true"
-            android:textColor="#FF3B30"
-            android:textSize="22sp"
-            android:letterSpacing="0.06"
-            android:gravity="center"
-            android:fontFamily="@font/inter_bold"
-            android:includeFontPadding="false"
-            android:lineSpacingExtra="0dp"
-            android:lineSpacingMultiplier="1"
-            android:maxLines="1"
-            android:ellipsize="none" />
-
-        <TextClock
-            android:id="@+id/day"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="-8dp"
-            android:format12Hour="d"
-            android:format24Hour="d"
-            android:textColor="#FF000000"
-            android:textSize="11sp"
-            android:gravity="center"
-            android:fontFamily="@font/inter_display_light"
-            android:includeFontPadding="false"
-            android:lineSpacingExtra="0dp"
-            android:lineSpacingMultiplier="1"
-            android:maxLines="1"
-            android:ellipsize="none" />
-    </LinearLayout>
+    <TextClock
+        android:id="@+id/day"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:format12Hour="d"
+        android:format24Hour="d"
+        android:textColor="#FF000000"
+        android:textSize="48sp"
+        android:gravity="top|center_horizontal"
+        android:fontFamily="@font/inter_display_light"
+        android:includeFontPadding="false"
+        android:lineSpacingExtra="0dp"
+        android:lineSpacingMultiplier="1"
+        android:maxLines="1"
+        android:ellipsize="none" />
 </FrameLayout>

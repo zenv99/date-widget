@@ -9,12 +9,13 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
-import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
 import android.widget.RemoteViews
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 class DateWidgetProvider : AppWidgetProvider() {
 
@@ -66,17 +67,23 @@ class DateWidgetProvider : AppWidgetProvider() {
         private const val DARK_BG = 0xFF1C1C1E.toInt()
         private const val LIGHT_NUMERAL = 0xFF000000.toInt()
         private const val DARK_NUMERAL = 0xFFFFFFFF.toInt()
-        private const val CORNER_FRACTION = 0.22f
 
-        // SAT is the standout: ~2.1× the day number, capped so "WED"/"MON" fit a 1×1 tile.
-        private const val WEEKDAY_SIZE_FRACTION = 0.33f
-        private const val WEEKDAY_TO_DAY_RATIO = 2.1f
-        // Inter Bold + 0.06 tracking: "MON" is slightly wider than "WED" (~2.58 em). 2.65 includes slop.
-        private const val WIDEST_WEEKDAY_EM = 2.65f
-        private const val HORIZONTAL_PAD_DP = 8f
-        // Pull the day number up. includeFontPadding=false still leaves ~0.35 em of leftover
-        // above/below the glyphs; this margin targets a ~0.07×weekday visual gap.
-        private const val DAY_MARGIN_FRACTION = -0.28f
+        // iOS Calendar-style layout, as a fraction of the square short side S.
+        // Zen's 1.2 sizes: SAT 0.17*S and the day 0.64*S, slightly up from the
+        // reference mock (0.15 / 0.58). Cap top and gap match that mock.
+        const val CORNER_FRACTION = 0.22f
+        const val WEEKDAY_FONT_FRACTION = 0.17f
+        const val DAY_FONT_FRACTION = 0.64f
+        const val WEEKDAY_CAP_TOP_FRACTION = 0.13f
+        const val GAP_FRACTION = 0.09f
+
+        // Inter SemiBold / Inter Display Light, measured from the bundled TTFs.
+        const val SEMIBOLD_TYPO_TO_CAP_EM = 0.231f
+        const val SEMIBOLD_CAP_TO_INK_BOTTOM_EM = 0.750f
+        const val LIGHT_TYPO_TO_GLYPH_TOP_EM = 0.241f
+        const val LIGHT_TWO_DIGIT_EM = 1.15f // "28" advance is ~1.114em; slop for safety
+        const val WIDTH_SAFETY_FRACTION = 0.02f
+
         private const val DEFAULT_DP = 110
 
         fun updateAppWidget(
@@ -93,26 +100,36 @@ class DateWidgetProvider : AppWidgetProvider() {
             val maxW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, minW)
             val maxH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, minH)
 
-            val wDp = sizeDp(minW, maxW)
-            val hDp = sizeDp(minH, maxH)
-            val sideDp = min(wDp, hDp).coerceAtLeast(40).toFloat()
+            val wDp = sizeDp(minW, maxW).toFloat()
+            val hDp = sizeDp(minH, maxH).toFloat()
+            val layout = layoutFor(wDp, hDp)
 
-            val rawWeekday = sideDp * WEEKDAY_SIZE_FRACTION
-            val availWidth = (wDp.toFloat() - HORIZONTAL_PAD_DP).coerceAtLeast(1f)
-            val weekdayDp = min(rawWeekday, availWidth / WIDEST_WEEKDAY_EM)
-            val dayDp = weekdayDp / WEEKDAY_TO_DAY_RATIO
+            views.setTextViewTextSize(
+                R.id.weekday,
+                TypedValue.COMPLEX_UNIT_DIP,
+                layout.weekdayDp
+            )
+            views.setTextViewTextSize(
+                R.id.day,
+                TypedValue.COMPLEX_UNIT_DIP,
+                layout.dayDp
+            )
 
-            views.setTextViewTextSize(R.id.weekday, TypedValue.COMPLEX_UNIT_DIP, weekdayDp)
-            views.setTextViewTextSize(R.id.day, TypedValue.COMPLEX_UNIT_DIP, dayDp)
-
-            if (Build.VERSION.SDK_INT >= 31) {
-                views.setViewLayoutMargin(
-                    R.id.day,
-                    RemoteViews.MARGIN_TOP,
-                    weekdayDp * DAY_MARGIN_FRACTION,
-                    TypedValue.COMPLEX_UNIT_DIP
-                )
-            }
+            val density = context.resources.displayMetrics.density
+            views.setViewPadding(
+                R.id.weekday,
+                0,
+                (layout.weekdayPadTopDp * density).roundToInt(),
+                0,
+                0
+            )
+            views.setViewPadding(
+                R.id.day,
+                0,
+                (layout.dayPadTopDp * density).roundToInt(),
+                0,
+                0
+            )
 
             // TextClock updates itself at midnight with no permissions, regardless of 12/24-hour setting.
             views.setCharSequence(R.id.weekday, "setFormat12Hour", "EEE")
@@ -123,7 +140,6 @@ class DateWidgetProvider : AppWidgetProvider() {
             views.setTextColor(R.id.weekday, if (dark) IOS_RED_DARK else IOS_RED)
             views.setTextColor(R.id.day, if (dark) DARK_NUMERAL else LIGHT_NUMERAL)
 
-            val density = context.resources.displayMetrics.density
             val wPx = (wDp * density).roundToInt().coerceAtLeast(1)
             val hPx = (hDp * density).roundToInt().coerceAtLeast(1)
             val bg = if (dark) DARK_BG else LIGHT_BG
@@ -132,6 +148,65 @@ class DateWidgetProvider : AppWidgetProvider() {
             // No click PendingIntent: tapping the widget does nothing.
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+
+        /**
+         * Shared layout math. Positions are in the same dp units as [widthDp]/[heightDp].
+         * The typography is laid out on a square of side S = min(w, h), centered in the tile.
+         */
+        fun layoutFor(widthDp: Float, heightDp: Float): Layout {
+            val w = widthDp.coerceAtLeast(1f)
+            val h = heightDp.coerceAtLeast(1f)
+            val s = min(w, h)
+            val weekdayDp = s * WEEKDAY_FONT_FRACTION
+            val capTop = offsetY(h, s) + s * WEEKDAY_CAP_TOP_FRACTION
+            val satInkBottom = capTop + weekdayDp * SEMIBOLD_CAP_TO_INK_BOTTOM_EM
+            val dayInkTop = satInkBottom + s * GAP_FRACTION
+            val radius = s * CORNER_FRACTION
+
+            var dayDp = s * DAY_FONT_FRACTION
+            // Cap a 2-digit day ("28") so it stays inside the rounded rect.
+            val dayInkBottomGuess = dayInkTop + dayDp * 0.75f
+            val avail = availableWidth(w, h, radius, dayInkTop, dayInkBottomGuess)
+            val maxDay = avail / LIGHT_TWO_DIGIT_EM
+            if (dayDp > maxDay) dayDp = maxDay
+
+            val weekdayPadTopDp = capTop - weekdayDp * SEMIBOLD_TYPO_TO_CAP_EM
+            val dayPadTopDp = dayInkTop - dayDp * LIGHT_TYPO_TO_GLYPH_TOP_EM
+            return Layout(s, weekdayDp, dayDp, weekdayPadTopDp, dayPadTopDp, radius)
+        }
+
+        private fun offsetY(height: Float, s: Float) = (height - s) / 2f
+
+        private fun availableWidth(
+            width: Float,
+            height: Float,
+            radius: Float,
+            yTop: Float,
+            yBottom: Float
+        ): Float {
+            var inset = 0f
+            val steps = 6
+            for (i in 0..steps) {
+                val y = yTop + (yBottom - yTop) * i / steps
+                inset = max(inset, cornerInset(y, height, radius))
+            }
+            val safety = min(width, height) * WIDTH_SAFETY_FRACTION
+            return (width - 2f * inset - safety).coerceAtLeast(1f)
+        }
+
+        private fun cornerInset(y: Float, height: Float, radius: Float): Float {
+            if (radius <= 0f) return 0f
+            val fromTop = y
+            val fromBottom = height - y
+            val d = when {
+                fromTop < radius -> radius - fromTop
+                fromBottom < radius -> radius - fromBottom
+                else -> return 0f
+            }
+            val inside = radius * radius - d * d
+            if (inside <= 0f) return radius
+            return radius - sqrt(inside)
         }
 
         private fun sizeDp(minDp: Int, maxDp: Int): Int {
@@ -154,4 +229,13 @@ class DateWidgetProvider : AppWidgetProvider() {
             return bitmap
         }
     }
+
+    data class Layout(
+        val s: Float,
+        val weekdayDp: Float,
+        val dayDp: Float,
+        val weekdayPadTopDp: Float,
+        val dayPadTopDp: Float,
+        val radius: Float
+    )
 }
