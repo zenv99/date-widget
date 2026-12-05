@@ -122,6 +122,8 @@ apksigner verify --verbose DateWidget-1.3.apk
 
 ## License
 
+Copyright 2026 Archon Aerospace Inc.
+
 [Apache License 2.0](LICENSE). Inter is under the [SIL Open Font License 1.1](fonts/OFL.txt).
 
 ## Virus scan (v1.2)
