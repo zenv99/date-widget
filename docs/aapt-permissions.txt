@@ -1,6 +1,6 @@
-# Zero-permissions proof for Date Widget 1.0
+# Zero-permissions proof for Date Widget 1.1
 # Command:
-#   aapt dump permissions DateWidget-1.0.apk
+#   aapt dump permissions DateWidget-1.1.apk
 #
 # aapt prints one "uses-permission: ..." line per permission.
 # The output below contains only the package name, so the merged

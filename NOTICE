@@ -9,8 +9,8 @@ This product includes Inter, by the Inter Project Authors
 License, Version 1.1. The full OFL text is in fonts/OFL.txt.
 
 Bundled font files:
-  app/src/main/res/font/inter_semibold.ttf        (Inter SemiBold)
-  app/src/main/res/font/inter_display_light.ttf   (Inter Display Light)
+  app/src/main/res/font/inter_bold.ttf            (Inter Bold, weekday)
+  app/src/main/res/font/inter_display_light.ttf   (Inter Display Light, day)
 
 The official release APK also contains the Kotlin standard library
 (org.jetbrains.kotlin:kotlin-stdlib), licensed under Apache-2.0.

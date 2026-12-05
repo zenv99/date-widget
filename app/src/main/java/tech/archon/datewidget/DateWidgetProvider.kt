@@ -9,6 +9,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
+import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
 import android.widget.RemoteViews
@@ -66,8 +67,16 @@ class DateWidgetProvider : AppWidgetProvider() {
         private const val LIGHT_NUMERAL = 0xFF000000.toInt()
         private const val DARK_NUMERAL = 0xFFFFFFFF.toInt()
         private const val CORNER_FRACTION = 0.22f
-        private const val WEEKDAY_SIZE_FRACTION = 0.13f
-        private const val DAY_SIZE_FRACTION = 0.56f
+
+        // SAT is the standout: ~2.1× the day number, capped so "WED"/"MON" fit a 1×1 tile.
+        private const val WEEKDAY_SIZE_FRACTION = 0.33f
+        private const val WEEKDAY_TO_DAY_RATIO = 2.1f
+        // Inter Bold + 0.06 tracking: "MON" is slightly wider than "WED" (~2.58 em). 2.65 includes slop.
+        private const val WIDEST_WEEKDAY_EM = 2.65f
+        private const val HORIZONTAL_PAD_DP = 8f
+        // Pull the day number up. includeFontPadding=false still leaves ~0.35 em of leftover
+        // above/below the glyphs; this margin targets a ~0.07×weekday visual gap.
+        private const val DAY_MARGIN_FRACTION = -0.28f
         private const val DEFAULT_DP = 110
 
         fun updateAppWidget(
@@ -86,18 +95,24 @@ class DateWidgetProvider : AppWidgetProvider() {
 
             val wDp = sizeDp(minW, maxW)
             val hDp = sizeDp(minH, maxH)
-            val sideDp = min(wDp, hDp).coerceAtLeast(40)
+            val sideDp = min(wDp, hDp).coerceAtLeast(40).toFloat()
 
-            views.setTextViewTextSize(
-                R.id.weekday,
-                TypedValue.COMPLEX_UNIT_DIP,
-                sideDp * WEEKDAY_SIZE_FRACTION
-            )
-            views.setTextViewTextSize(
-                R.id.day,
-                TypedValue.COMPLEX_UNIT_DIP,
-                sideDp * DAY_SIZE_FRACTION
-            )
+            val rawWeekday = sideDp * WEEKDAY_SIZE_FRACTION
+            val availWidth = (wDp.toFloat() - HORIZONTAL_PAD_DP).coerceAtLeast(1f)
+            val weekdayDp = min(rawWeekday, availWidth / WIDEST_WEEKDAY_EM)
+            val dayDp = weekdayDp / WEEKDAY_TO_DAY_RATIO
+
+            views.setTextViewTextSize(R.id.weekday, TypedValue.COMPLEX_UNIT_DIP, weekdayDp)
+            views.setTextViewTextSize(R.id.day, TypedValue.COMPLEX_UNIT_DIP, dayDp)
+
+            if (Build.VERSION.SDK_INT >= 31) {
+                views.setViewLayoutMargin(
+                    R.id.day,
+                    RemoteViews.MARGIN_TOP,
+                    weekdayDp * DAY_MARGIN_FRACTION,
+                    TypedValue.COMPLEX_UNIT_DIP
+                )
+            }
 
             // TextClock updates itself at midnight with no permissions, regardless of 12/24-hour setting.
             views.setCharSequence(R.id.weekday, "setFormat12Hour", "EEE")
