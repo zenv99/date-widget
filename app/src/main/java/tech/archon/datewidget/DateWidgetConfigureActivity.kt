@@ -38,10 +38,12 @@ class DateWidgetConfigureActivity : Activity() {
 
         setContentView(R.layout.activity_configure)
 
-        val dark = Prefs.isDark(this, appWidgetId)
-        findViewById<RadioButton>(
-            if (dark) R.id.theme_dark else R.id.theme_light
-        ).isChecked = true
+        val themeRadio = when (Prefs.getTheme(this, appWidgetId)) {
+            Prefs.THEME_DARK -> R.id.theme_dark
+            Prefs.THEME_LIGHT -> R.id.theme_light
+            else -> R.id.theme_auto
+        }
+        findViewById<RadioButton>(themeRadio).isChecked = true
 
         selectedPackage = when (val stored = Prefs.getTapPackage(this, appWidgetId)) {
             null -> LaunchTargets.defaultCalendarPackage(this)
@@ -65,8 +67,12 @@ class DateWidgetConfigureActivity : Activity() {
 
         findViewById<Button>(R.id.btn_done).setOnClickListener {
             val group = findViewById<RadioGroup>(R.id.theme_group)
-            val isDark = group.checkedRadioButtonId == R.id.theme_dark
-            Prefs.setDark(this, appWidgetId, isDark)
+            val theme = when (group.checkedRadioButtonId) {
+                R.id.theme_dark -> Prefs.THEME_DARK
+                R.id.theme_light -> Prefs.THEME_LIGHT
+                else -> Prefs.THEME_AUTO
+            }
+            Prefs.setTheme(this, appWidgetId, theme)
             Prefs.setTapPackage(this, appWidgetId, selectedPackage)
             DateWidgetProvider.updateAppWidget(
                 this,

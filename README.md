@@ -4,43 +4,43 @@
 
 Android has no clean, date-only widget like iOS. So here's one: no time, no ads, no tracking, no internet, zero permissions.
 
-A small home-screen widget in the style of the iOS Calendar date tile: a rounded white square, a red all-caps weekday (`SAT`) at the top, and a large black day number (`5`) filling most of the tile. No month. No clock.
+A small home-screen widget in the style of the iOS Calendar date tile: a rounded white square, a red all-caps weekday (`SAT`) at the top, and a large black day number (`5`) filling most of the tile. No month. No clock. The tile is drawn at app-icon size and centered in a 1×1 cell so it lines up with the icon grid.
 
-![Preview mock of the light Date Widget tile, labelled MOCK](docs/preview-light.png)
+![Light and dark 1.4 tiles next to app icons on a dark-wallpaper 1×1 grid](docs/preview-grid-1.4.png)
 
-<p align="center"><sub>Preview mock — rendered with the same layout math the widget uses. Not a device screenshot.</sub></p>
+<p align="center"><sub>1.4 render — light and dark tiles at app-icon size on a 1×1 grid. Not a device screenshot.</sub></p>
 
-![Preview mock of the optional dark Date Widget tile, labelled MOCK](docs/preview-dark.png)
+## Changelog
 
-<p align="center"><sub>Optional dark variant (white numeral on a dark tile). Also a mock.</sub></p>
+- **1.4:** Tap opens the chosen calendar every time, not just once. The tile is drawn at app-icon size in a 1×1 cell so it lines up with the icon grid. Theme adds Auto (follow system), now the default.
 
 ## Install
 
-The signed APK is on the [Releases](https://github.com/zenv99/date-widget/releases) page. Current release: [v1.3](https://github.com/zenv99/date-widget/releases/tag/v1.3) (`DateWidget-1.3.apk`).
+The signed APK is on the [Releases](https://github.com/zenv99/date-widget/releases) page. Current release: [v1.4](https://github.com/zenv99/date-widget/releases/tag/v1.4) (`DateWidget-1.4.apk`).
 
-**SHA-256** of `DateWidget-1.3.apk`:
+**SHA-256** of `DateWidget-1.4.apk`:
 
 ```
-815c589a759ba64b00eb0662bd50d0980b7a22d1f146ea8737334df800bf4852
+f4b6358899b8af2d7e945c637f2e01849a79ddec57c2d8a55ec0ee25f5d63a81
 ```
 
 On a Pixel or other Android 8+ phone:
 
 1. Download the APK from the release page.
 2. Open it. If Android asks, allow installing from that source (unknown apps).
-3. Install Date Widget. There is no launcher icon — the app only provides a widget. Version 1.3 installs over 1.0, 1.1, and 1.2 (same signing key). Existing 1.2 widgets keep their look and keep working; if you have not picked an app yet, a tap opens the system calendar.
+3. Install Date Widget. There is no launcher icon — the app only provides a widget. Version 1.4 installs over 1.0–1.3 (same signing key). Existing widgets keep working. If you had not picked a theme, Auto (follow system) is used; an earlier Light or Dark choice is kept. If you have not picked an app yet, a tap opens the system calendar.
 4. Long-press an empty spot on the home screen, tap **Widgets**, find **Date Widget**, and drop it on the home screen.
-5. It defaults to a 1×1 light tile. Resize if you want; the typography is recomputed from the widget’s size so the proportions stay the same.
-6. An optional Light / Dark and “when tapped, open” screen may appear when you add it, and you can reopen it later (Android 12+) by long-pressing the widget. Light is the default. Calendar-like apps are listed first; you can also choose **Nothing (do nothing on tap)**.
-7. Tapping the widget opens the app you selected. If you skipped the picker, it opens the system calendar (`content://com.android.calendar/time`). If that app has been uninstalled, the tap does nothing.
+5. It defaults to a 1×1 cell with the rounded tile drawn at app-icon size, aligned with the icons around it. Resize if you want; typography stays at **0.17 × S** / **0.64 × S** on the tile.
+6. An optional theme and “when tapped, open” screen may appear when you add it, and you can reopen it later (Android 12+) by long-pressing the widget. **Auto** is the default (Light and Dark are still available). Calendar-like apps are listed first; you can also choose **Nothing (do nothing on tap)**.
+7. Tapping the widget opens the app you selected, every time. If you skipped the picker, it opens the system calendar (`content://com.android.calendar/time`). If that app has been uninstalled, the tap does nothing.
 
-![Render of the 1.3 configure screen: theme radios and an app picker list](docs/picker-1.3.png)
+![Render of the 1.4 configure screen: Auto / Light / Dark and an app picker list](docs/picker-1.4.png)
 
-<p align="center"><sub>Configure screen render — theme plus the app list. Not a device screenshot. Installed apps and icons will differ on your phone.</sub></p>
+<p align="center"><sub>Configure screen render — Auto is the default. Not a device screenshot. Installed apps and icons will differ on your phone.</sub></p>
 
 ## Privacy
 
-- **Zero permissions.** `aapt dump permissions DateWidget-1.3.apk` prints only the package name, with no `uses-permission` lines:
+- **Zero permissions.** `aapt dump permissions DateWidget-1.4.apk` prints only the package name, with no `uses-permission` lines:
 
 ```
 package: tech.archon.datewidget
@@ -52,23 +52,23 @@ package: tech.archon.datewidget
 - **No ads, no analytics, no crash reporters.**
 - **Works offline.** Two `TextClock` views (`EEE` and `d`) update themselves at midnight and on timezone/locale changes. No alarm permission is used.
 - Backup is disabled (`android:allowBackup="false"`).
-- ClamAV 1.4.6 scanned `DateWidget-1.3.apk`: **OK**, 0 infected (signatures up to date).
+- ClamAV 1.4.6 scanned `DateWidget-1.4.apk`: **OK**, 0 infected (signatures up to date).
 
-Package name: `tech.archon.datewidget`. minSdk 26, targetSdk 36. versionName 1.3, versionCode 4.
+Package name: `tech.archon.datewidget`. minSdk 26, targetSdk 36. versionName 1.4, versionCode 5.
 
 ## Typography
 
-The layout matches the iOS Calendar date tile. For a square tile of short side **S**:
+The layout matches the iOS Calendar date tile. For a square tile of short side **S** (the drawn tile, not the full cell):
 
 - Weekday: Inter SemiBold, iOS red `#FF3B30`, all caps, font size **0.17 × S**, cap tops at **0.13 × S**
 - Day number: Inter Display Light, black (or white in the dark variant), font size **0.64 × S**, glyph top just below the weekday (gap **0.09 × S**)
 - Corner radius **0.22 × S**
-- `includeFontPadding` is off. Sizes are set in `COMPLEX_UNIT_DIP` from the widget’s min/max width and height and recomputed in `onAppWidgetOptionsChanged`, so 1×1 and a resized tile look the same.
+- `includeFontPadding` is off. Sizes are set in `COMPLEX_UNIT_DIP` from the icon-sized tile and recomputed in `onAppWidgetOptionsChanged`, so 1×1 and a resized tile keep the same proportions.
 - A two-digit day such as **28** is capped by the available width so it stays inside the rounded corners.
 
 Apple’s SF Pro is not bundled (its license is limited to Apple platforms). The fonts are referenced as `android:fontFamily="@font/..."`. On API 26+ this often works in `RemoteViews`, but some launchers ignore app-bundled fonts and fall back to the system sans-serif. The layout, colors, and date formats are unchanged either way.
 
-Layout-accurate mocks of SAT/5 and WED/28 at 56 dp and 110 dp are in [`docs/preview-fit-wed-28.png`](docs/preview-fit-wed-28.png). A side-by-side with the iOS-style reference mock is in [`docs/preview-compare-1.2.png`](docs/preview-compare-1.2.png).
+Layout-accurate mocks of SAT/5 and WED/28 at 56 dp and 110 dp are in [`docs/preview-fit-wed-28.png`](docs/preview-fit-wed-28.png). A side-by-side with the iOS-style reference mock is in [`docs/preview-compare-1.2.png`](docs/preview-compare-1.2.png). Close-ups of the 1.4 light and dark tiles are in [`docs/preview-tile-light-1.4.png`](docs/preview-tile-light-1.4.png) and [`docs/preview-tile-dark-1.4.png`](docs/preview-tile-dark-1.4.png).
 
 ## Dependencies and licenses
 
@@ -104,21 +104,21 @@ Sign it with your own keystore, for example:
 apksigner sign \
   --ks /path/to/your.jks \
   --ks-key-alias youralias \
-  --out DateWidget-1.3.apk \
+  --out DateWidget-1.4.apk \
   app/build/outputs/apk/release/app-release-unsigned.apk
 
-apksigner verify --verbose DateWidget-1.3.apk
+apksigner verify --verbose DateWidget-1.4.apk
 ```
 
 `local.properties`, `keys/`, keystores, and password files are gitignored and are not part of this repository. The APK attached to the GitHub release is the official signed build.
 
 ## How it works
 
-- One `AppWidgetProvider`, default size 1×1, resizable down to 1×1 (~40 dp).
-- Rounded white tile (about 22% corner radius). The 1.3 typography is unchanged from 1.2 (weekday **0.17 × S**, day **0.64 × S**).
-- Optional configure activity for a dark tile and for choosing which app opens when you tap the widget. It is not a launcher activity. On Android 12+ you can reopen it by long-pressing the widget (`reconfigurable` + `configuration_optional`).
-- Per-widget preferences only (light/dark and the tap target). No accounts, no network.
-- A tap starts the chosen app’s launch intent (`PendingIntent` with `FLAG_IMMUTABLE`). If you never chose an app (including widgets updated from 1.2), the widget opens the system calendar. If the chosen app is uninstalled, the tap does nothing. Preferences are removed in `onDeleted`.
+- One `AppWidgetProvider`, default size 1×1 (`targetCellWidth/Height` 1, `minWidth/Height` 40 dp). The rounded tile is drawn at app-icon size (56 dp, or the cell if smaller) and centered in the icon slot at the top of the cell so it lines up with neighboring app icons. Typography is unchanged from 1.2 (weekday **0.17 × S**, day **0.64 × S**), where S is the tile, not the cell.
+- Themes: Light (iOS-style white tile), Dark (`#1C1C1E` with a red weekday and a white number), and Auto (follows system night mode, updates on `NIGHT_MODE_CHANGED`). Auto is the default when no theme is stored. An earlier Light or Dark choice from 1.2/1.3 is kept.
+- Optional configure activity for the theme and for choosing which app opens when you tap the widget. It is not a launcher activity. On Android 12+ you can reopen it by long-pressing the widget (`reconfigurable` + `configuration_optional`).
+- Per-widget preferences only (theme and the tap target). No accounts, no network.
+- A tap is a broadcast to the widget (`PendingIntent.getBroadcast`, `requestCode = appWidgetId`, `FLAG_IMMUTABLE | FLAG_UPDATE_CURRENT`). The provider then starts the chosen app with `FLAG_ACTIVITY_NEW_TASK` and rebinds the click so the next tap works. If you never chose an app (including widgets updated from 1.2), the widget opens the system calendar. If the chosen app is uninstalled, the tap does nothing. Preferences are removed in `onDeleted`. Every RemoteViews rebuild goes through `updateAppWidget`, which always re-attaches that click PendingIntent.
 
 ## License
 

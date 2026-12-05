@@ -35,19 +35,24 @@ internal object LaunchTargets {
 
     fun systemCalendarIntent(): Intent {
         return Intent(Intent.ACTION_VIEW).apply {
-            data = Uri.parse(SYSTEM_CALENDAR_URI)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            data = Uri.parse("$SYSTEM_CALENDAR_URI/${System.currentTimeMillis()}")
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
     }
 
+    /** Package-visibility query / resolve without a unique time suffix. */
+    fun systemCalendarQueryIntent(): Intent {
+        return Intent(Intent.ACTION_VIEW, Uri.parse(SYSTEM_CALENDAR_URI))
+    }
+
     fun defaultCalendarPackage(context: Context): String? {
-        val component = systemCalendarIntent().resolveActivity(context.packageManager) ?: return null
+        val component = systemCalendarQueryIntent().resolveActivity(context.packageManager) ?: return null
         return component.packageName
     }
 
     fun launchIntent(context: Context, packageName: String): Intent? {
         val intent = context.packageManager.getLaunchIntentForPackage(packageName) ?: return null
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         return intent
     }
 
@@ -61,8 +66,8 @@ internal object LaunchTargets {
         val pm = context.packageManager
         return when (stored) {
             null -> {
-                val cal = systemCalendarIntent()
-                if (cal.resolveActivity(pm) != null) cal else null
+                val query = systemCalendarQueryIntent()
+                if (query.resolveActivity(pm) != null) systemCalendarIntent() else null
             }
             Prefs.TAP_NOTHING -> null
             else -> launchIntent(context, stored)

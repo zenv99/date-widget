@@ -28,6 +28,12 @@
         android:layout_marginTop="16dp">
 
         <RadioButton
+            android:id="@+id/theme_auto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/theme_auto" />
+
+        <RadioButton
             android:id="@+id/theme_light"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
