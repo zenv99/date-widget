@@ -1,5 +1,6 @@
 package tech.archon.datewidget
 
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
@@ -9,6 +10,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
+import android.net.Uri
 import android.os.Bundle
 import android.util.TypedValue
 import android.widget.RemoteViews
@@ -50,7 +52,9 @@ class DateWidgetProvider : AppWidgetProvider() {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_DATE_CHANGED,
-            Intent.ACTION_LOCALE_CHANGED -> {
+            Intent.ACTION_LOCALE_CHANGED,
+            Intent.ACTION_PACKAGE_REMOVED,
+            Intent.ACTION_PACKAGE_FULLY_REMOVED -> {
                 val manager = AppWidgetManager.getInstance(context)
                 val ids = manager.getAppWidgetIds(
                     ComponentName(context, DateWidgetProvider::class.java)
@@ -145,7 +149,7 @@ class DateWidgetProvider : AppWidgetProvider() {
             val bg = if (dark) DARK_BG else LIGHT_BG
             views.setImageViewBitmap(R.id.tile_background, roundedTile(wPx, hPx, bg))
 
-            // No click PendingIntent: tapping the widget does nothing.
+            bindTapPendingIntent(context, views, appWidgetId)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
@@ -228,6 +232,42 @@ class DateWidgetProvider : AppWidgetProvider() {
             )
             return bitmap
         }
+
+        /**
+         * Attach a FLAG_IMMUTABLE PendingIntent on the root view.
+         * If the chosen app is gone, or the user picked "Nothing", a no-op
+         * broadcast replaces any earlier click so the widget does nothing.
+         */
+        private fun bindTapPendingIntent(
+            context: Context,
+            views: RemoteViews,
+            appWidgetId: Int
+        ) {
+            val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            val tapIntent = LaunchTargets.resolveTapIntent(context, appWidgetId)
+            val pending = if (tapIntent != null) {
+                PendingIntent.getActivity(context, appWidgetId, tapIntent, flags)
+            } else {
+                val noop = Intent(context, DateWidgetProvider::class.java).apply {
+                    action = ACTION_TAP_NOOP
+                    data = Uri.parse("datewidget://noop/$appWidgetId")
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                }
+                PendingIntent.getBroadcast(context, appWidgetId, noop, flags)
+            }
+            // Set on the root and the views that fill the tile, so a tap
+            // registers on the clocks as well as the background.
+            for (viewId in intArrayOf(
+                R.id.widget_root,
+                R.id.tile_background,
+                R.id.weekday,
+                R.id.day
+            )) {
+                views.setOnClickPendingIntent(viewId, pending)
+            }
+        }
+
+        private const val ACTION_TAP_NOOP = "tech.archon.datewidget.action.TAP_NOOP"
     }
 
     data class Layout(

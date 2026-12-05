@@ -4,8 +4,10 @@
     <string name="widget_name">Date Widget</string>
     <string name="widget_description">A date-only home screen widget: weekday and day, no time.</string>
     <string name="configure_title">Date Widget</string>
-    <string name="configure_subtitle">Light matches the iOS Calendar date tile. Dark is optional. This screen is optional — you can change it later by long-pressing the widget.</string>
+    <string name="configure_subtitle">Light matches the iOS Calendar date tile. Dark is optional. Pick which app opens when you tap the widget, or choose Nothing. You can change this later by long-pressing the widget (Android 12+).</string>
     <string name="theme_light">Light (default)</string>
     <string name="theme_dark">Dark</string>
+    <string name="tap_section">When tapped, open</string>
+    <string name="tap_nothing">Nothing (do nothing on tap)</string>
     <string name="done">Done</string>
 </resources>

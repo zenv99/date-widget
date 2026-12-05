@@ -16,40 +16,45 @@ A small home-screen widget in the style of the iOS Calendar date tile: a rounded
 
 ## Install
 
-The signed APK is on the [Releases](https://github.com/zenv99/date-widget/releases) page. Current release: [v1.2](https://github.com/zenv99/date-widget/releases/tag/v1.2) (`DateWidget-1.2.apk`).
+The signed APK is on the [Releases](https://github.com/zenv99/date-widget/releases) page. Current release: [v1.3](https://github.com/zenv99/date-widget/releases/tag/v1.3) (`DateWidget-1.3.apk`).
 
-**SHA-256** of `DateWidget-1.2.apk`:
+**SHA-256** of `DateWidget-1.3.apk`:
 
 ```
-baafbdfa510ea814b52ae45ae60f58fc22841c537711493a1cfec662332b5a85
+815c589a759ba64b00eb0662bd50d0980b7a22d1f146ea8737334df800bf4852
 ```
 
 On a Pixel or other Android 8+ phone:
 
 1. Download the APK from the release page.
 2. Open it. If Android asks, allow installing from that source (unknown apps).
-3. Install Date Widget. There is no launcher icon — the app only provides a widget. Version 1.2 installs over 1.0 and 1.1 (same signing key).
+3. Install Date Widget. There is no launcher icon — the app only provides a widget. Version 1.3 installs over 1.0, 1.1, and 1.2 (same signing key). Existing 1.2 widgets keep their look and keep working; if you have not picked an app yet, a tap opens the system calendar.
 4. Long-press an empty spot on the home screen, tap **Widgets**, find **Date Widget**, and drop it on the home screen.
 5. It defaults to a 1×1 light tile. Resize if you want; the typography is recomputed from the widget’s size so the proportions stay the same.
-6. An optional Light / Dark screen may appear when you add it, and you can reopen it later (Android 12+) by long-pressing the widget. Light is the default.
-7. Tapping the widget does nothing.
+6. An optional Light / Dark and “when tapped, open” screen may appear when you add it, and you can reopen it later (Android 12+) by long-pressing the widget. Light is the default. Calendar-like apps are listed first; you can also choose **Nothing (do nothing on tap)**.
+7. Tapping the widget opens the app you selected. If you skipped the picker, it opens the system calendar (`content://com.android.calendar/time`). If that app has been uninstalled, the tap does nothing.
+
+![Render of the 1.3 configure screen: theme radios and an app picker list](docs/picker-1.3.png)
+
+<p align="center"><sub>Configure screen render — theme plus the app list. Not a device screenshot. Installed apps and icons will differ on your phone.</sub></p>
 
 ## Privacy
 
-- **Zero permissions.** `aapt dump permissions DateWidget-1.2.apk` prints only the package name, with no `uses-permission` lines:
+- **Zero permissions.** `aapt dump permissions DateWidget-1.3.apk` prints only the package name, with no `uses-permission` lines:
 
 ```
 package: tech.archon.datewidget
 ```
 
-  The raw proof is in [`docs/aapt-permissions.txt`](docs/aapt-permissions.txt).
+  The raw proof is in [`docs/aapt-permissions.txt`](docs/aapt-permissions.txt). A `<queries>` element is used so the picker can see launchable apps and calendar handlers; that is package visibility, not a permission.
 
 - **No internet.** The merged manifest does not request `INTERNET`, and the DEX contains no HTTP, socket, WebView, or analytics classes.
 - **No ads, no analytics, no crash reporters.**
 - **Works offline.** Two `TextClock` views (`EEE` and `d`) update themselves at midnight and on timezone/locale changes. No alarm permission is used.
 - Backup is disabled (`android:allowBackup="false"`).
+- ClamAV 1.4.6 scanned `DateWidget-1.3.apk`: **OK**, 0 infected (signatures up to date).
 
-Package name: `tech.archon.datewidget`. minSdk 26, targetSdk 36. versionName 1.2, versionCode 3.
+Package name: `tech.archon.datewidget`. minSdk 26, targetSdk 36. versionName 1.3, versionCode 4.
 
 ## Typography
 
@@ -99,10 +104,10 @@ Sign it with your own keystore, for example:
 apksigner sign \
   --ks /path/to/your.jks \
   --ks-key-alias youralias \
-  --out DateWidget-1.2.apk \
+  --out DateWidget-1.3.apk \
   app/build/outputs/apk/release/app-release-unsigned.apk
 
-apksigner verify --verbose DateWidget-1.2.apk
+apksigner verify --verbose DateWidget-1.3.apk
 ```
 
 `local.properties`, `keys/`, keystores, and password files are gitignored and are not part of this repository. The APK attached to the GitHub release is the official signed build.
@@ -110,9 +115,10 @@ apksigner verify --verbose DateWidget-1.2.apk
 ## How it works
 
 - One `AppWidgetProvider`, default size 1×1, resizable down to 1×1 (~40 dp).
-- Rounded white tile (about 22% corner radius).
-- Optional configure activity for a dark tile. It is not a launcher activity.
-- Per-widget preferences only (light/dark). No accounts, no network.
+- Rounded white tile (about 22% corner radius). The 1.3 typography is unchanged from 1.2 (weekday **0.17 × S**, day **0.64 × S**).
+- Optional configure activity for a dark tile and for choosing which app opens when you tap the widget. It is not a launcher activity. On Android 12+ you can reopen it by long-pressing the widget (`reconfigurable` + `configuration_optional`).
+- Per-widget preferences only (light/dark and the tap target). No accounts, no network.
+- A tap starts the chosen app’s launch intent (`PendingIntent` with `FLAG_IMMUTABLE`). If you never chose an app (including widgets updated from 1.2), the widget opens the system calendar. If the chosen app is uninstalled, the tap does nothing. Preferences are removed in `onDeleted`.
 
 ## License
 
